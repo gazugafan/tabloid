@@ -23,7 +23,8 @@ export default defineConfig({
     // forward). Neither shows a prompt or does anything until the user grants site access. They aren't optional:
     // Firefox doesn't allow that for declarativeNetRequestWithHostAccess, and Chrome only routes requests through
     // extension rules for extensions that had it when they loaded (granting it later needed a browser restart).
-    permissions: ['storage', 'alarms', 'identity', 'declarativeNetRequestWithHostAccess', 'scripting'],
+    // search: the Search widget hands queries to the user's default search engine (no install warning).
+    permissions: ['storage', 'alarms', 'identity', 'search', 'declarativeNetRequestWithHostAccess', 'scripting'],
     optional_host_permissions: ['https://*/*', 'http://*/*', '<all_urls>'],
     // Firefox lists Tabloid separately for the home page and for new tabs (Settings > Home), so users can pick either or
     // both. WXT adds the new tab override from the newtab entrypoint.

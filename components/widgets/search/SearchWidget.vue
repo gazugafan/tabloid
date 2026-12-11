@@ -1,22 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { browser } from 'wxt/browser';
 import type { WidgetConfig } from '../../../types/layout';
-import { engineName, sanitizeSearchConfig, searchUrl } from './config';
+import { notifyError } from '../../../composables/useNotify';
+import { sanitizeSearchConfig } from './config';
 
 const props = defineProps<{ config: WidgetConfig }>();
 const config = computed(() => sanitizeSearchConfig(props.config));
 
 const query = ref('');
 const input = ref<HTMLInputElement | null>(null);
-const label = computed(() => config.value.placeholder || `Search ${engineName(config.value)}`);
+const label = computed(() => config.value.placeholder || 'Search the web');
 
 onMounted(() => config.value.autofocus && input.value?.focus());
 
+/** Searches with the browser's default engine. Called straight from the submit event: Firefox wants user input. */
 function submit() {
-  const url = searchUrl(config.value, query.value);
-  if (!url) return;
-  if (config.value.newTab) window.open(url, '_blank', 'noopener,noreferrer');
-  else window.location.assign(url);
+  const text = query.value.trim();
+  if (!text) return;
+  // Missing on the dev HTTP page, where there's no extension API.
+  if (!browser.search?.query) return notifyError('Searching needs the installed extension.');
+  browser.search.query({ text, disposition: config.value.newTab ? 'NEW_TAB' : 'CURRENT_TAB' })
+    .catch(() => notifyError('The browser couldn\'t run that search.'));
 }
 </script>
 
@@ -25,7 +30,6 @@ function submit() {
   <form class="search" role="search" @submit.prevent="submit">
     <input ref="input" v-model="query" type="search" :placeholder="label" :aria-label="label" autocomplete="off" enterkeyhint="search" />
   </form>
-  <p v-if="config.engine === 'custom' && !searchUrl(config, 'x')" class="problem" role="alert">Set a valid search address in this widget's settings.</p>
   </div>
 </template>
 
@@ -37,5 +41,4 @@ input {
   border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); outline: none;
 }
 input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
-.problem { margin: 0; color: var(--danger); font-size: 0.85em; }
 </style>

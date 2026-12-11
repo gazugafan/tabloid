@@ -16,6 +16,8 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+marketing
+.claude
 CLAUDE.md
 
 .output
